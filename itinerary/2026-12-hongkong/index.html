@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F1EFE0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ITINÉRAIRE">
+<title>ITINÉRAIRE · 홍콩 12.3–7</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* Layout: phone-first single column — day tabs, island route map, numbered timeline. Palette follows lavieflyb site. */
+:root{
+  --bg:#F1EFE0; --paper:#F8F7EE; --ink:#36382B; --muted:#65684F; --line:#D8D6BF;
+  --olive:#6E6A3A; --wine:#8C4A55; --wine-soft:#E4E6CC; --water:#E3E6D3; --land:#F8F7EE; --coast:#B9B79A;
+  --serif:"Gowun Batang","Noto Serif KR",serif; --sans:"Pretendard",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#1B1C15; --paper:#23241C; --ink:#E9E7D5; --muted:#ADAC93; --line:#3A3B2F;
+  --olive:#CFC58A; --wine:#D899A2; --wine-soft:#33352A; --water:#202118; --land:#2C2D23; --coast:#4A4B3B; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+.wrap{max-width:680px;margin:0 auto;padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:max(48px,env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--serif);font-size:1.9rem;margin:0;text-wrap:balance}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.88rem}
+.tabs{display:flex;gap:6px;position:sticky;top:0;background:var(--bg);padding-block:8px;z-index:5;overflow-x:auto}
+.tabs button{flex:1 0 auto;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 12px;font:inherit;font-size:.9rem;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+.mapBox{background:var(--water);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mapBox svg{display:block;width:100%;height:auto}
+.cap{font-size:.76rem;color:var(--muted);margin-top:4px}
+.land{fill:var(--land);stroke:var(--coast);stroke-width:1.5}
+.route{fill:none;stroke:var(--wine);stroke-width:3;stroke-dasharray:7 6;stroke-linecap:round}
+.mk circle{fill:var(--wine);stroke:var(--paper);stroke-width:2.5;cursor:pointer}
+.mk.done circle{fill:var(--muted)}
+.mk.approx circle{stroke-dasharray:3 2}
+.mk text{fill:var(--paper);font:600 15px var(--sans);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.mk .lbl{fill:var(--ink);font:500 13px var(--sans);text-anchor:start;paint-order:stroke;stroke:var(--water);stroke-width:4px;stroke-linejoin:round}
+.home path{fill:var(--olive);stroke:var(--paper);stroke-width:2}
+.home text{fill:var(--olive);font:600 12px var(--sans);paint-order:stroke;stroke:var(--water);stroke-width:4px}
+.stop{display:grid;grid-template-columns:28px 52px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);scroll-margin-top:60px}
+.stop.flash{background:var(--wine-soft)}
+.num{width:24px;height:24px;border-radius:50%;background:var(--wine);color:var(--paper);font-size:.78rem;font-weight:600;display:grid;place-items:center;margin-top:1px}
+.num.off{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.stop.done .num{background:var(--muted)}
+.time{font-variant-numeric:tabular-nums;font-weight:600;color:var(--wine);padding-top:1px}
+.time.none{color:var(--muted);font-weight:400;font-size:.78rem}
+.body{min-width:0;display:flex;flex-direction:column;gap:4px}
+.titleRow{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.title{font-weight:600;font-size:1rem}
+.stop.done .title{text-decoration:line-through;color:var(--muted)}
+.chip{font-size:.72rem;padding:1px 8px;border-radius:999px;border:1px solid currentColor}
+.k-fixed{color:var(--ink)} .k-plan{color:var(--olive)} .k-option{color:var(--wine)} .k-check{color:var(--wine);background:var(--wine-soft);border-color:transparent}
+.place{color:var(--muted);font-size:.86rem;overflow-wrap:anywhere}
+.note{font-size:.88rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.acts a,.acts button{font:inherit;font-size:.8rem;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none}
+.acts a{color:var(--wine)}
+.empty{color:var(--muted);padding:18px 0}
+.notes{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px}
+.notes h2{margin:0 0 8px;font-size:1rem}
+.notes ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.who{display:flex;gap:6px;flex-wrap:wrap}
+.who button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:4px 10px;font:inherit;font-size:.8rem;cursor:pointer}
+.who button[aria-pressed="true"]{border-color:var(--wine);color:var(--wine);background:var(--wine-soft)}
+.ppl{font-size:.74rem;color:var(--muted)}
+.check{list-style:none;padding-left:0!important}
+.check label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.check input{margin-top:4px;accent-color:var(--wine)}
+.check input:checked+span{color:var(--muted);text-decoration:line-through}
+.legend{display:flex;gap:6px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+@media (max-width:420px){.stop{grid-template-columns:26px 46px 1fr}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.top{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+.top a{color:var(--muted);text-decoration:none}
+.after h2{margin:0 0 6px;font-size:1rem}
+.after p{margin:0;font-size:.88rem;color:var(--muted);word-break:keep-all}
+.after ul{margin:6px 0 0;padding:0;list-style:none}
+.after li{padding:8px 0;border-bottom:1px dotted var(--line)}
+.after li a{color:var(--ink);text-decoration:none;display:flex;gap:10px;align-items:baseline}
+.after li a span{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.after li a:hover b{color:var(--wine)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../">← ITINÉRAIRE</a><span>출장</span></div>
+  <header>
+    <h1>홍콩 12.3 목 – 12.7 월</h1>
+    <p class="sub">PCA Connect Asia · 대표님·나·Kirill · 시간은 모두 홍콩 시간(한국보다 1시간 늦음) · ‘다녀옴’ 표시는 이 휴대폰에만 저장</p>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <nav class="who" id="who" aria-label="사람별 보기"></nav>
+  <section>
+    <div class="mapBox"><svg id="map" viewBox="0 0 1000 400" role="img" aria-label="홍콩섬 북쪽 위 이 날의 이동 순서"></svg></div>
+    <div class="cap">홍콩섬 북쪽 해안을 대략 그린 지도 · 번호 = 이동 순서 · 점선은 직선 연결(실제 길 아님) · ★ 호텔 · 공항은 지도 밖</div>
+  </section>
+  <div class="legend"><span class="chip k-fixed">확정</span><span class="chip k-plan">계획</span><span class="chip k-option">빈 시간 후보</span><span class="chip k-check">확인 필요</span></div>
+  <section id="list" aria-live="polite"></section>
+  <section class="notes">
+    <h2>드레스코드</h2>
+    <ul>
+      <li><b>12/4 금</b> Welcome Reception — Business attire</li>
+      <li><b>12/5 토 낮</b> Gathering · Lunch · Panel — Business attire</li>
+      <li><b>12/5 토 밤</b> Gala · After-Party — <b>Black tie</b> (나 메인 Fish)</li>
+      <li><b>12/6 일</b> Farewell Lunch — Smart casual</li>
+    </ul>
+  </section>
+  <section class="notes">
+    <h2>챙길 것</h2>
+    <ul class="check" id="check"></ul>
+  </section>
+  <section class="notes">
+    <h2>알아둘 것</h2>
+    <ul>
+      <li><b>호텔</b> Hyatt Centric Victoria Harbour · 1 North Point Estate Lane, North Point · 북각 MTR A1 출구 도보 약 2분 · 예약은 회신 대기</li>
+      <li><b>항공</b> Kirill CX453(12/4)·CX410(12/6) 확정 · 대표님·나는 확인 필요</li>
+      <li><b>시가 반입</b> 홍콩 면세 한도가 시가 1개비 정도로 아주 적음(홍콩 세관 기준으로 알려짐) → 들고 가면 신고·세금. 출발 전 확인</li>
+      <li><b>이동</b> MTR·트램·택시 모두 옥토퍼스 카드 또는 비접촉 신용카드. 택시는 현금이 편한 곳도 있음</li>
+      <li><b>전원</b> G타입(영국식 3핀) 어댑터</li>
+      <li><b>서울 일정</b> 12/8(화) 14:00 Professional · 12/9(수) 14:00·19:00 Aficionado · 피에르 남산</li>
+      <li><b>이동시간</b> 모두 대략값(추정). 출발 전 구글 지도로 확인</li>
+    </ul>
+  </section>
+  <section class="notes after" id="after">
+    <h2>다녀온 뒤 · INVENTORY</h2>
+    <p id="afterMsg">여행이 끝나면 남길 만한 곳을 골라 INVENTORY에 기록해요. 이 날짜(12.3–7)에 쓴 기록은 여기에 모여요.</p>
+    <ul id="afterList"></ul>
+  </section>
+</div>
+<script id="trip-data" type="application/json">[{"id": "thu-arrive", "day": "thu", "time": "", "title": "대표님·나 홍콩 도착 (항공편 확인 필요)", "place": "홍콩국제공항 (HKG)", "kind": "check", "who": ["M", "N"], "note": "호텔 Room 1이 12/3–7(4박)이라 이날 도착으로 추정 · 항공편 정해지면 시간 넣기\n공항 → 호텔 택시 약 40~50분(추정) · 공항철도로 홍콩역 + 택시 약 50~60분(추정)", "map": "", "approx": false, "order": 0}, {"id": "thu-hotel", "day": "thu", "time": "", "title": "호텔 체크인 · Hyatt Centric Victoria Harbour", "place": "1 North Point Estate Lane, North Point", "kind": "check", "who": ["M", "N"], "map": "Hyatt Centric Victoria Harbour Hong Kong", "lat": 22.2918, "lng": 114.2004, "note": "Room 1 12/3–7(4박) · Room 2 12/4–6(2박) · 조식 포함 · 14:00 레이트 체크아웃\n대표님이 11/29 Anson에게 요청 → 회신 대기 (확정 아님)\n북각(North Point) MTR A1 출구에서 도보 약 2분 (Booking.com)", "approx": true, "order": 1}, {"id": "fri-free", "day": "fri", "time": "10:00", "title": "자유시간", "place": "", "kind": "option", "who": ["M", "N"], "note": "개인 시간 (MARU 캘린더) · 18:20쯤 호텔 출발", "map": "", "approx": false, "order": 2}, {"id": "fri-k-depart", "day": "fri", "time": "13:50", "title": "Kirill 출국 · CX453 인천 13:50 → 홍콩 17:00", "place": "인천 T1 → 홍콩 T1", "kind": "fixed", "who": ["K"], "note": "입국·짐 찾기 약 45분(추정) → 17:45쯤 공항 출발", "map": "", "approx": false, "order": 3}, {"id": "fri-leave", "day": "fri", "time": "18:20", "title": "호텔 출발 → 센트럴", "place": "", "kind": "plan", "who": ["M", "N"], "note": "MTR 북각 → 센트럴 약 15분 + 도보 5~10분(추정)\n택시 약 15~25분(추정, 금요일 저녁 정체)", "map": "", "approx": false, "order": 4}, {"id": "fri-k-hotel", "day": "fri", "time": "18:30", "title": "Kirill 호텔 도착 (Room 2) → 짐만 두고 리셉션으로", "place": "1 North Point Estate Lane, North Point", "kind": "check", "who": ["K"], "map": "Hyatt Centric Victoria Harbour Hong Kong", "lat": 22.2918, "lng": 114.2004, "note": "공항 → 호텔 택시 약 40~50분(추정) → 18:30쯤 도착 → 리셉션 19:10 전후 도착(추정)\n늦어지면 공항에서 바로 Bertie로 (택시 약 35~45분, 추정) · 비행기에서 내릴 때 Business attire면 편함", "approx": true, "order": 5}, {"id": "fri-welcome", "day": "fri", "time": "19:00", "title": "Welcome Cigar Reception · Bertie Cigar Lounge", "place": "4/F Duke Wellington House, 14-24 Wellington Street, Central", "kind": "fixed", "who": ["M", "N", "K"], "map": "Bertie Cigars Duke Wellington House Hong Kong", "lat": 22.2812, "lng": 114.1556, "note": "19:00–21:00 · Business attire\n센트럴 MTR에서 도보 약 2분, 란콰이퐁 입구 (Cigar Journal 기준 주소)\n준비: 명함 · PCA Connect Asia 매거진 피에르 기사", "approx": true, "order": 6}, {"id": "fri-dinner", "day": "fri", "time": "21:00", "title": "저녁 (아직 안 정함)", "place": "센트럴·란콰이퐁 근처", "kind": "option", "who": ["M", "N", "K"], "note": "리셉션 뒤 · MARU 캘린더에 후보로\n돌아갈 때 택시 약 15~20분(추정)", "map": "", "approx": false, "order": 7}, {"id": "sat-breakfast", "day": "sat", "time": "08:30", "title": "호텔 조식", "place": "Hyatt Centric Victoria Harbour", "kind": "plan", "who": ["M", "N", "K"], "lat": 22.2918, "lng": 114.2004, "map": "Hyatt Centric Victoria Harbour Hong Kong", "note": "조식 포함으로 요청 (회신 대기)", "approx": true, "order": 8}, {"id": "sat-leave", "day": "sat", "time": "10:00", "title": "호텔 출발 → 완차이", "place": "", "kind": "plan", "who": ["M", "N", "K"], "note": "MTR 북각 → 완차이 약 8분 + 도보 5~10분(추정) · 택시 약 15분(추정)\n대표님 발표 자료 챙기기: 노트북·USB·HDMI/USB-C 젠더·클리커", "map": "", "approx": false, "order": 9}, {"id": "sat-gathering", "day": "sat", "time": "10:30", "title": "Stakeholders Gathering + Secret Lunch · Ama Ristorante", "place": "25/F, 208 Johnston Road, Wan Chai", "kind": "fixed", "who": ["M", "N", "K"], "map": "AMA Ristorante by The Amatricianist", "lat": 22.2773, "lng": 114.1768, "note": "10:30–12:30 Gathering — 대표님 한국 시장 발표 5~10분 + Q&A (PPT 11/11 Kirill 제출)\n12:30–14:00 Secret Lunch · Business attire\n주소는 Time Out·OpenRice 기준", "approx": true, "order": 10}, {"id": "sat-panel", "day": "sat", "time": "15:00", "title": "In-Conversation Panel · Murray Hotel", "place": "22 Cotton Tree Drive, Central", "kind": "fixed", "who": ["M", "N", "K"], "map": "The Murray Hong Kong", "lat": 22.2777, "lng": 114.1606, "note": "15:00–17:00 · Business attire\nAma → Murray 택시 약 10~15분(추정)", "approx": true, "order": 11}, {"id": "sat-change", "day": "sat", "time": "17:05", "title": "호텔 들러 Black tie로 갈아입기", "place": "Hyatt Centric Victoria Harbour", "kind": "check", "who": ["M", "N", "K"], "lat": 22.2918, "lng": 114.2004, "map": "Hyatt Centric Victoria Harbour Hong Kong", "note": "Murray → 호텔 택시 약 20~25분(추정) → 17:30 도착 → 18:05 출발 → Island Shangri-La 택시 약 15~20분(추정)\n빠듯함. 대안: Black tie 옷을 들고 나와 Island Shangri-La(Murray에서 택시 약 5분)에서 갈아입기 — 짐 보관·탈의 가능한지 확인 필요", "approx": true, "order": 12}, {"id": "sat-gala", "day": "sat", "time": "18:30", "title": "Gala Cocktail · Gala Dinner · Island Shangri-La", "place": "Pacific Place, Supreme Court Road, Admiralty", "kind": "fixed", "who": ["M", "N", "K"], "map": "Island Shangri-La Hong Kong", "lat": 22.2771, "lng": 114.1647, "note": "18:30 Cocktail · 20:00–23:00 Gala Dinner\nBlack tie · 나 메인 Fish", "approx": true, "order": 13}, {"id": "sat-after", "day": "sat", "time": "23:30", "title": "After-Party · Cassio Social Club", "place": "2/F, 33 Wyndham Street, Central", "kind": "fixed", "who": ["M", "N", "K"], "map": "Cassio Social Club Hong Kong", "lat": 22.2806, "lng": 114.1551, "note": "Island Shangri-La → 택시 약 10분(추정) · 센트럴 MTR D2 출구 근처 · 복장 그대로\n돌아갈 때 택시 약 20분(추정) · Kirill은 다음 날 06:30 출발", "approx": true, "order": 14}, {"id": "sun-k-leave", "day": "sun", "time": "06:30", "title": "Kirill 체크아웃 → 공항", "place": "Hyatt Centric Victoria Harbour", "kind": "plan", "who": ["K"], "lat": 22.2918, "lng": 114.2004, "map": "Hyatt Centric Victoria Harbour Hong Kong", "note": "09:20 출발편 · 공항 2시간 전 도착 기준 · 택시 약 40~50분(추정)", "approx": true, "order": 15}, {"id": "sun-k-flight", "day": "sun", "time": "09:20", "title": "Kirill 귀국 · CX410 홍콩 09:20 → 인천 13:50", "place": "홍콩 T1 → 인천 T1", "kind": "fixed", "who": ["K"], "note": "12:00 Farewell Lunch는 못 감 — 주최 측에 알릴지 확인 필요", "map": "", "approx": false, "order": 16}, {"id": "sun-leave", "day": "sun", "time": "11:30", "title": "호텔 출발 → 센트럴", "place": "", "kind": "plan", "who": ["M", "N"], "note": "MTR 약 25분 / 택시 15~20분(추정)", "map": "", "approx": false, "order": 17}, {"id": "sun-farewell", "day": "sun", "time": "12:00", "title": "Farewell Lunch · Duddell's", "place": "3/F Shanghai Tang Mansion, 1 Duddell Street, Central", "kind": "fixed", "who": ["M", "N"], "map": "Duddell's Hong Kong", "lat": 22.2804, "lng": 114.1578, "note": "12:00–15:00 · Smart casual\nKirill은 09:20 귀국편이라 불참 (확인 필요)", "approx": true, "order": 18}, {"id": "sun-free", "day": "sun", "time": "15:00", "title": "자유시간", "place": "", "kind": "option", "who": ["M", "N"], "note": "개인 시간 (MARU 캘린더)", "map": "", "approx": false, "order": 19}, {"id": "mon-checkout", "day": "mon", "time": "", "title": "체크아웃 (14:00 레이트 체크아웃 요청 중)", "place": "Hyatt Centric Victoria Harbour", "kind": "check", "who": ["M", "N"], "lat": 22.2918, "lng": 114.2004, "map": "Hyatt Centric Victoria Harbour Hong Kong", "note": "회신 대기 · 항공편 시간에 맞춰 정하기", "approx": true, "order": 20}, {"id": "mon-flight", "day": "mon", "time": "", "title": "대표님·나 귀국 (항공편 확인 필요)", "place": "홍콩 → 인천", "kind": "check", "who": ["M", "N"], "note": "호텔 → 공항 택시 약 40~50분(추정), 출발 2시간 전 공항\n다음 날 12/8(화) 14:00 Cigar Academy Professional · 피에르 남산", "map": "", "approx": false, "order": 21}]</script>
+<script>
+const ITEMS=JSON.parse(document.getElementById("trip-data").textContent);
+const COAST="114.140,22.2872;114.146,22.2885;114.150,22.2880;114.154,22.2872;114.158,22.2862;114.161,22.2850;114.164,22.2838;114.167,22.2840;114.171,22.2862;114.175,22.2865;114.177,22.2845;114.181,22.2838;114.184,22.2850;114.187,22.2868;114.190,22.2880;114.194,22.2898;114.198,22.2920;114.202,22.2935;114.207,22.2940;114.212,22.2930;114.212,22.2660;114.140,22.2660";
+const HOME={lat:22.2918,lng:114.2004};
+const DAYS=[["thu","목 12/3"],["fri","금 12/4"],["sat","토 12/5"],["sun","일 12/6"],["mon","월 12/7"]];
+const WHO=[["all","모두"],["M","대표님"],["N","나"],["K","Kirill"]],WHO_NAME={M:"대표님",N:"나",K:"Kirill"};
+const CHECK=["여권","명함 넉넉히","대표님 발표 자료 — 노트북·USB·젠더·클리커","PCA 매거진 피에르 기사 인쇄본","Business attire 2벌 (금·토 낮)","Black tie 복장·구두 (토 밤)","Smart casual (일)","G타입 어댑터·보조배터리","로밍 또는 eSIM","옥토퍼스 카드 또는 비접촉 카드·홍콩달러 약간"];
+const KIND={fixed:"확정",plan:"계획",option:"빈 시간 후보",check:"확인 필요"};
+const LON0=114.140,LAT1=22.301,K=Math.cos(22.28*Math.PI/180),S=1000/((114.212-LON0)*K);
+const px=lng=>(lng-LON0)*K*S, py=lat=>(LAT1-lat)*S;
+const NS="http://www.w3.org/2000/svg";
+const $=id=>document.getElementById(id);
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+const hasPos=i=>typeof i.lat==="number"&&typeof i.lng==="number";
+let done={},day="thu",who="all",chk={};
+try{chk=JSON.parse(localStorage.getItem("itin-2026-12-hk-check")||"{}")||{};}catch(e){chk={};}
+try{done=JSON.parse(localStorage.getItem("itin-2026-12-hk-done")||"{}")||{};}catch(e){done={};}
+try{const d=localStorage.getItem("itin-2026-12-hk-day");if(d&&DAYS.some(x=>x[0]===d))day=d;else{const t=new Date();const m=t.getMonth()+1,dd=t.getDate();const map={4:"fri",5:"sat",6:"sun",7:"mon"};if(m===12&&map[dd])day=map[dd];}}catch(e){}
+function saveDone(){try{localStorage.setItem("itin-2026-12-hk-done",JSON.stringify(done));}catch(e){}}
+function rowsFor(){const key=i=>i.time||"99:99";return ITEMS.filter(i=>i.day===day&&(who==="all"||!i.who||i.who.includes(who))).sort((a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:(a.order||0)-(b.order||0));}
+function tabs(){
+  const t=$("tabs");t.textContent="";
+  for(const [k,l] of DAYS){const n=ITEMS.filter(i=>i.day===k).length;
+    const b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(k===day));b.textContent=l+(n?` · ${n}`:"");
+    b.onclick=()=>{day=k;try{localStorage.setItem("itin-2026-12-hk-day",k)}catch(e){};render();};t.appendChild(b);}
+  const w=$("who");w.textContent="";
+  for(const [k,l] of WHO){const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",String(k===who));b.textContent=l;b.onclick=()=>{who=k;render();};w.appendChild(b);}
+}
+function drawMap(rows){
+  const svg=$("map");svg.textContent="";
+  svg.appendChild(el("polygon",{class:"land",points:COAST.split(";").map(p=>p.split(",").map(Number)).map(([lng,lat])=>`${px(lng).toFixed(1)},${py(lat).toFixed(1)}`).join(" ")}));
+  const hx=px(HOME.lng),hy=py(HOME.lat),h=el("g",{class:"home"}),st=[];
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?5:11;st.push(`${(hx+r*Math.cos(a)).toFixed(1)},${(hy+r*Math.sin(a)).toFixed(1)}`);}
+  h.appendChild(el("path",{d:"M"+st.join("L")+"Z"}));const ht=el("text",{x:hx-14,y:hy+26});ht.textContent="호텔";h.appendChild(ht);svg.appendChild(h);
+  const on=rows.filter(hasPos);
+  if(on.length>1)svg.appendChild(el("polyline",{class:"route",points:on.map(i=>`${px(i.lng).toFixed(1)},${py(i.lat).toFixed(1)}`).join(" ")}));
+  const seen={};
+  on.forEach((it,idx)=>{
+    const x=px(it.lng),y=py(it.lat),kp=Math.round(x/14)+":"+Math.round(y/14),dup=seen[kp]||0;seen[kp]=dup+1;
+    const g=el("g",{class:"mk"+(done[it.id]?" done":"")+(it.approx?" approx":""),tabindex:"0",role:"button","aria-label":`${idx+1}. ${it.title||""}`});
+    g.appendChild(el("circle",{cx:x+dup*22,cy:y,r:13}));
+    const n=el("text",{x:x+dup*22,y});n.textContent=String(idx+1);g.appendChild(n);
+    if(!dup){const l=el("text",{x:x+18,y:y-14,class:"lbl"});l.textContent=(it.title||"").split(/[·(→]/)[0].trim().slice(0,12);g.appendChild(l);}
+    const go=()=>{const s=$("s-"+it.id);if(s){s.scrollIntoView({behavior:"smooth",block:"center"});s.classList.add("flash");setTimeout(()=>s.classList.remove("flash"),1200);}};
+    g.addEventListener("click",go);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+    svg.appendChild(g);
+  });
+  return on;
+}
+function render(){
+  tabs();const rows=rowsFor(),on=drawMap(rows),list=$("list");list.textContent="";
+  if(!rows.length){const p=document.createElement("p");p.className="empty";p.textContent="이 날 일정이 없어요.";list.appendChild(p);return;}
+  for(const it of rows){
+    const s=document.createElement("article");s.className="stop"+(done[it.id]?" done":"");s.id="s-"+it.id;
+    const idx=on.indexOf(it),nm=document.createElement("div");nm.className="num"+(idx<0?" off":"");nm.textContent=idx<0?"·":String(idx+1);
+    const tm=document.createElement("div");tm.className="time"+(it.time?"":" none");tm.textContent=it.time||"시간 미정";
+    const b=document.createElement("div");b.className="body";
+    const tr=document.createElement("div");tr.className="titleRow";
+    const ti=document.createElement("span");ti.className="title";ti.textContent=it.title||"";
+    const ch=document.createElement("span");ch.className="chip k-"+(KIND[it.kind]?it.kind:"plan");ch.textContent=KIND[it.kind]||"계획";
+    tr.append(ti,ch);b.appendChild(tr);
+    if(it.who&&it.who.length<3){const p=document.createElement("span");p.className="ppl";p.textContent=it.who.map(x=>WHO_NAME[x]).join("·");tr.appendChild(p);}
+    if(it.place){const p=document.createElement("div");p.className="place";p.textContent=it.place;b.appendChild(p);}
+    if(it.note){const n=document.createElement("div");n.className="note";n.textContent=it.note;b.appendChild(n);}
+    const a=document.createElement("div");a.className="acts";
+    if(it.map){const k=document.createElement("a");k.href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(it.map);k.target="_blank";k.rel="noopener";k.textContent="구글 지도 길찾기";a.appendChild(k);}
+    const d=document.createElement("button");d.type="button";d.textContent=done[it.id]?"다녀옴 취소":"다녀옴";
+    d.onclick=()=>{if(done[it.id])delete done[it.id];else done[it.id]=1;saveDone();render();};a.appendChild(d);
+    b.appendChild(a);s.append(nm,tm,b);list.appendChild(s);
+  }
+}
+render();
+(function(){const ul=$("check");CHECK.forEach((t,i)=>{const li=document.createElement("li"),l=document.createElement("label"),c=document.createElement("input"),sp=document.createElement("span");
+  c.type="checkbox";c.checked=!!chk[i];c.onchange=()=>{if(c.checked)chk[i]=1;else delete chk[i];try{localStorage.setItem("itin-2026-12-hk-check",JSON.stringify(chk))}catch(e){}};
+  sp.textContent=t;l.append(c,sp);li.appendChild(l);ul.appendChild(li);});})();
+// 이 여행 날짜에 쓴 INVENTORY 기록을 아래에 모은다
+const TRIP={start:"2026-12-03",end:"2026-12-07"};
+fetch("../../data/entries.json",{cache:"no-store"}).then(r=>r.json()).then(list=>{
+  const inv=list.filter(x=>x.date>=TRIP.start&&x.date<=TRIP.end).sort((a,b)=>a.date<b.date?-1:1);
+  if(!inv.length)return;
+  $("afterMsg").textContent=`이 여행에서 남긴 기록 ${inv.length}개`;
+  for(const x of inv){const li=document.createElement("li"),a=document.createElement("a");
+    a.href="../../archive.html?only=inventory#inv-"+x.no;
+    const d=document.createElement("span");d.textContent=x.date.slice(5).replace("-",".");
+    const b=document.createElement("b");b.textContent=x.title||"";a.append(d,b);li.appendChild(a);$("afterList").appendChild(li);}
+}).catch(()=>{});
+</script>
+</body>
+</html>
