@@ -204,7 +204,23 @@ const SHOP=sprite([
 "bbbbyyyybbbb"],{r:"#ef5a52",w:"#fff",b:"#8a5a3c",g:"#8fd3ff",y:"#3b2416"},5);
 const SHOP_S=SHOP.replace(/width="60" height="40"/,'width="30" height="20"');
 const BOTTLE=sprite(["..k..","..g..",".ggg.","gglgg","gwwwg","gwwwg","ggggg"],{k:"#6b3b1f",g:"#3d8a52",l:"#8fe0a6",w:"#f3e9d2"},2);
-const REPS=M.reps.map((r,i)=>({name:r,pal:REP_PAL[i%REP_PAL.length]}));
+const SUIT=[
+"....hhhh....",
+"...hhhhhh...",
+"...hssssh...",
+"..gkgsgkg...",
+"...ssssss...",
+"....ssss....",
+"..jjjwtwjj..",
+".sjjjwtwjjb.",
+".s.jjwtwj.b.",
+"...jjjjjj.b.",
+"...pp..pp...",
+"...pp..pp...",
+"..dd....dd.."];
+const PAUL_PAL={h:"#111111",s:"#f0c39e",k:"#111",g:"#2b2b2b",j:"#2a2f45",w:"#f4f4f4",t:"#c9415f",p:"#22263a",d:"#0a0a0a",b:"#6b3b1f"};
+const legsB=rows=>rows.slice(0,10).concat(["..pp....pp..","..pp....pp..",".dd......dd."]);
+const REPS=M.reps.map((r,i)=>{const paul=/paul|김종진/i.test(r),rows=paul?SUIT:HERO;return {name:r,pal:paul?PAUL_PAL:REP_PAL[i%REP_PAL.length],rows,rowsB:legsB(rows)}});
 const repOf=n=>REPS.find(r=>r.name===n)||REPS[0];
 
 const HERO_B=HERO.slice(0,10).concat(["..pp....pp..","..pp....pp..",".dd......dd."]);
@@ -256,7 +272,7 @@ const CROWN=sprite(["y.y.y","yyyyy","yrryy"].map(r=>r.replace(/r/g,"y")),{y:"#f6
   let flag="";for(let r=0;r<4;r++)for(let c=0;c<3;c++)flag+=`<rect x="${372+c*4}" y="${50+r*4}" width="4" height="4" fill="${(r+c)%2?"#111":"#fff"}"/>`;
   $("street").innerHTML=`<svg class="sky" viewBox="0 0 400 96" preserveAspectRatio="none" shape-rendering="crispEdges">${stars}<rect x="350" y="8" width="12" height="12" fill="#f3e9c0"/><rect x="354" y="8" width="8" height="8" fill="#0a0e20"/>${b}<rect x="0" y="80" width="400" height="16" fill="#262c4a"/><rect x="0" y="80" width="400" height="2" fill="#3b4a94"/>${dash}<rect x="14" y="80" width="2" height="16" fill="#fff"/><rect x="370" y="50" width="2" height="46" fill="#ddd"/>${flag}</svg>`+
    `<span class="lane-l">START</span><span class="lane-r">최근 ${WIN}일</span>`+
-   RANK.map((r,i)=>`<div class="walker${i===0?" lead":""}" data-p="${(4+SC[r.name].pts/MAXP*80).toFixed(1)}" style="bottom:${4+i*14}px;z-index:${5-i}">${i===0?`<span class="crown">${CROWN}</span>`:""}<span class="tagn">${esc(r.name.split(" ")[0])} ${SC[r.name].pts}점</span><div class="flip"><span class="f1">${sprite(HERO,r.pal,4)}</span><span class="f2">${sprite(HERO_B,r.pal,4)}</span></div></div>`).join("");
+   RANK.map((r,i)=>`<div class="walker${i===0?" lead":""}" data-p="${(4+SC[r.name].pts/MAXP*80).toFixed(1)}" style="bottom:${4+i*14}px;z-index:${5-i}">${i===0?`<span class="crown">${CROWN}</span>`:""}<span class="tagn">${esc(r.name.split(" ")[0])} ${SC[r.name].pts}점</span><div class="flip"><span class="f1">${sprite(r.rows,r.pal,4)}</span><span class="f2">${sprite(r.rowsB,r.pal,4)}</span></div></div>`).join("");
   requestAnimationFrame(()=>setTimeout(()=>$("street").querySelectorAll(".walker").forEach(w=>w.style.left=`calc(${w.dataset.p}% - 24px)`),120));
 })();
 
@@ -302,7 +318,7 @@ function drawMap(list){
   Object.values(grp).forEach(hs=>{const lng=hs.reduce((a,h)=>a+h.lng,0)/hs.length,lat=hs.reduce((a,h)=>a+h.lat,0)/hs.length,cx=px(lng),y=py(lat)-sz*1.15,x0=cx-hs.length*sz*.46;
     let g="";hs.forEach((h,i)=>{const x=x0+i*sz*.92,r=h.rep;
       const one=(rows,cls)=>sprite(rows,r.pal,1).replace(/<svg /,`<svg class="${cls}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" `).replace(/ width="12" height="13"/,` width="${(sz*.92).toFixed(2)}" height="${sz.toFixed(2)}"`);
-      g+=one(HERO,"f1")+one(HERO_B,"f2")});
+      g+=one(r.rows,"f1")+one(r.rowsB,"f2")});
     const who=hs.map(h=>h.rep.name.split(" ")[0]).join("·"),tip=hs.map(h=>`${h.rep.name} 방문 ${h.n}`).join(", ");
     s+=`<g class="home"><title>최근 ${WIN}일 가장 많이 간 곳: ${esc(hs[0].area)} — ${esc(tip)}</title>${g}<text class="hl" x="${cx.toFixed(2)}" y="${(y-sz*.15).toFixed(2)}" style="font-size:${(sz*.3).toFixed(2)}px;stroke-width:${(sz*.1).toFixed(2)}px">${esc(who)} · ${esc(hs[0].area)}</text></g>`;});
   svg.innerHTML=s;
@@ -323,7 +339,7 @@ let rep="all",sort="last",st="all",q="",sel=null;
 const won=n=>n>=1e8?(n/1e8).toFixed(1)+"억":n>=1e4?Math.round(n/1e4).toLocaleString()+"만":n.toLocaleString();
 function party(){
   $("reps").innerHTML=RANK.map((r,i)=>{const c=SC[r.name],ven=V.filter(v=>v.reps.includes(r.name)).length;
-    return `<button class="rep" type="button" data-r="${esc(r.name)}" aria-pressed="${rep===r.name}">${sprite(HERO,r.pal,4)}<div><div class="nm">${i===0?"👑 ":""}${esc(r.name)}<span class="lv">${c.pts}점</span></div><div class="rs">최근 ${WIN}일 · 방문 ${c.visits} · ERP 발주로 이어짐 ${c.conv} · 새 거래처 ${c.neu} · 전체 담당 업장 ${ven}</div><div class="bar"><i style="width:${Math.round(c.pts/MAXP*100)}%"></i></div></div></button>`}).join("")+
+    return `<button class="rep" type="button" data-r="${esc(r.name)}" aria-pressed="${rep===r.name}">${sprite(r.rows,r.pal,4)}<div><div class="nm">${i===0?"👑 ":""}${esc(r.name)}<span class="lv">${c.pts}점</span></div><div class="rs">최근 ${WIN}일 · 방문 ${c.visits} · ERP 발주로 이어짐 ${c.conv} · 새 거래처 ${c.neu} · 전체 담당 업장 ${ven}</div><div class="bar"><i style="width:${Math.round(c.pts/MAXP*100)}%"></i></div></div></button>`}).join("")+
     `<div class="mapnote" style="width:100%">점수 = 최근 ${WIN}일 방문 1점 + 방문 뒤 30일 안에 ERP 발주가 들어오면 3점 + 그게 그 업장의 첫 ERP 발주(새 거래처)면 10점. ERP는 ${esc((M.erp||"").replace(/^.*?\/\s*/,"").trim())} 기준이라 최근 방문은 아직 발주가 안 잡혔을 수 있어요.</div>`;
   $("reps").querySelectorAll(".rep").forEach(b=>b.onclick=()=>{rep=rep===b.dataset.r?"all":b.dataset.r;render()});
 }
@@ -379,7 +395,7 @@ function show(v){
     <h3>언급된 카보드 와인</h3>${tags(v.wines,t=>`<span class="tag w">${BOTTLE}${esc(t)}</span>`)}
     <h3>가격대</h3>${tags(prices,t=>`<span class="tag">${esc(t)}</span>`)}
     <h3>모험 일지</h3>
-    <ol class="log">${v.visits.map(x=>`<li class="entry">${sprite(HERO,repOf(x.rep).pal,3)}<div class="eh"><span class="d">${fmt(x.d)}</span><span>${esc(x.rep)}</span>${x.st==="order"?'<span class="badge b-say">카톡: 발주</span>':x.st==="soon"?'<span class="badge b-go">카톡: 발주 예정</span>':""}${x._c?`<span class="badge b-win">ERP 발주 ${fmt(x._c)}</span>`:""}</div><p>${esc(x.notes.join("\n"))}</p>${x.w.length?`<div class="tags">${x.w.map(t=>`<span class="tag w">${BOTTLE}${esc(t)}</span>`).join("")}</div>`:""}</li>`).join("")}</ol>
+    <ol class="log">${v.visits.map(x=>`<li class="entry">${sprite(repOf(x.rep).rows,repOf(x.rep).pal,3)}<div class="eh"><span class="d">${fmt(x.d)}</span><span>${esc(x.rep)}</span>${x.st==="order"?'<span class="badge b-say">카톡: 발주</span>':x.st==="soon"?'<span class="badge b-go">카톡: 발주 예정</span>':""}${x._c?`<span class="badge b-win">ERP 발주 ${fmt(x._c)}</span>`:""}</div><p>${esc(x.notes.join("\n"))}</p>${x.w.length?`<div class="tags">${x.w.map(t=>`<span class="tag w">${BOTTLE}${esc(t)}</span>`).join("")}</div>`:""}</li>`).join("")}</ol>
     <div class="note">취향·와인·가격대·'카톡: 발주' 표시는 업무일지 글에서 낱말로 자동으로 찾은 거예요. '내추럴 안 씀'도 '내추럴'로 잡히니 메모 원문을 같이 보세요.<br>'발주 성공'과 'ERP 발주'는 ECOUNT 판매 기록 기준이에요(방문 뒤 30일 안의 첫 발주일). ERP 거래처 이름이 카톡 업장 이름과 똑같은 곳만 자동으로 연결했어요. '발주 언급'은 카톡엔 발주라고 적혔지만 ERP에서 이름을 못 찾은 곳이에요. '재방문 필요'는 마지막 방문이 60일 넘은 업장이에요.</div>`;
   $("back").onclick=()=>{document.body.classList.remove("open");sel=null;render()};
 }
