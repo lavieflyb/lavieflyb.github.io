@@ -90,7 +90,8 @@ h3::before{content:"▶ ";color:var(--red)}
  body:not(.open) .detbox{display:none}
  .back{display:inline-block}
  .hud{grid-template-columns:repeat(2,minmax(0,1fr))}
- .rep{min-width:0}
+ .rep{min-width:0;flex:1 1 100%;grid-template-columns:44px minmax(0,1fr);padding:6px 10px}
+ .rep>svg{width:40px;height:auto}
 }
 @media (prefers-reduced-motion:no-preference){.blink{animation:bl 1.2s steps(2) infinite}@keyframes bl{50%{opacity:.2}}}
 .b-say{color:#ffb070;border-color:#9a5a1f;background:#3a220c}
