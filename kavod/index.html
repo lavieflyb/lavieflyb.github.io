@@ -148,6 +148,11 @@ dialog#wr::backdrop{background:rgba(5,8,20,.75)}
 .phs{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .phs img{width:120px;height:120px;object-fit:cover;border:2px solid var(--line2);image-rendering:auto}
 .b-web{color:#c9d0ff;border-color:var(--line2);background:var(--bg2)}
+.goal{width:100%;background:#0f1a33;border:2px solid #3d5aa8;padding:12px}
+.gnum{font-size:14px;margin:6px 0}.gnum b{color:var(--gold);font-size:24px;font-weight:400}.gnum em{font-style:normal;color:var(--green);margin-left:6px}
+.gbar{display:flex;height:18px;background:#1a1f3d;border:2px solid #000}.gbar i{display:block;height:100%}
+.glg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;margin-top:8px}.glg i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}.glg b{font-weight:400;color:var(--ink)}
+.gny{font-size:12px;color:#c9b680;margin-top:8px}.gny b{color:var(--gold);font-weight:400}
 .kings{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px;background:#2a220a;border:2px solid var(--gold-d);padding:12px}
 .kcap{grid-column:1/-1;color:var(--gold);font-size:15px}.kcap span{font-size:11px;color:#c9b680;margin-left:6px}
 .king{background:#1a1606;border:2px solid #6b5210;padding:8px}
@@ -425,6 +430,20 @@ const geoOk=v=>(view==="전국"||(v.loc&&v.loc.rg===view))&&(!gu||(v.loc&&v.loc.
 
 let rep="all",sort="last",st="all",q="",sel=null;
 const won=n=>n>=1e8?(n/1e8).toFixed(1)+"억":n>=1e4?Math.round(n/1e4).toLocaleString()+"만":n.toLocaleString();
+const GOALS={"2026":36e8,"2027":50e8};
+function goal(){
+  if(!M.sales)return "";
+  const yr=M.to.slice(0,4),g=GOALS[yr];if(!g)return "";
+  const COL={"Paul 김종진":"#f6c945","Jude 김지완":"#c9415f","Rodolfo 로돌포":"#4fae6a"};
+  const parts=REPS.map(r=>({n:r.name.split(" ")[0],a:salesFrom(r.name,yr),c:COL[r.name]||"#5aa8ff"})).sort((a,b)=>b.a-a.a);
+  parts.push({n:"그 외(세 사람 제외)",a:salesFrom("기타",yr),c:"#8a93c9"});
+  const tot=parts.reduce((s,p)=>s+p.a,0),pct=tot/g*100,ny=String(+yr+1);
+  return `<div class="goal"><div class="kcap">🎯 ${yr}년 목표 매출 <span>ERP 판매현황 · 부가세 포함 · ${M.to}까지</span></div>
+  <div class="gnum"><b>${won(tot)}</b> / ${won(g)} <em>${pct.toFixed(1)}%</em></div>
+  <div class="gbar" role="img" aria-label="목표 대비 ${pct.toFixed(1)}%">${parts.filter(p=>p.a>0).map(p=>`<i style="width:${p.a/g*100}%;background:${p.c}" title="${esc(p.n)} ${won(p.a)}"></i>`).join("")}</div>
+  <div class="glg">${parts.map(p=>`<span><i style="background:${p.c}"></i>${esc(p.n)} <b>${won(p.a)}</b> (${(tot?p.a/tot*100:0).toFixed(0)}%)</span>`).join("")}</div>
+  ${GOALS[ny]?`<div class="gny">${ny}년 목표 <b>${won(GOALS[ny])}</b> · 올해 목표보다 ${Math.round((GOALS[ny]/g-1)*100)}% ↑ · 올해 실적보다 ${won(GOALS[ny]-tot)} 더</div>`:""}</div>`;
+}
 function kings(){
   if(!M.sales)return "";
   const mon=M.to.slice(0,7),yr=M.to.slice(0,4);
@@ -435,7 +454,7 @@ function kings(){
 function party(){
   $("reps").innerHTML=RANK.map((r,i)=>{const c=SC[r.name],ven=V.filter(v=>v.reps.includes(r.name)).length;
     return `<button class="rep" type="button" data-r="${esc(r.name)}" aria-pressed="${rep===r.name}">${sprite(r.rows,r.pal,4)}<div><div class="nm">${i===0?"👑 ":""}${esc(r.name)}<span class="lv">${c.pts}점</span></div><div class="rs">최근 ${WIN}일 · 방문 ${c.visits} · ERP 발주로 이어짐 ${c.conv} · 새 거래처 ${c.neu}${M.sales?` · 매출 ${won(c.sales)}`:""}</div><div class="bar"><i style="width:${Math.round(c.pts/MAXP*100)}%"></i></div></div></button>`}).join("")+
-    kings()+
+    goal()+kings()+
     `<div class="mapnote" style="width:100%">점수 = 최근 ${WIN}일 방문 1점 + 방문 뒤 30일 안에 ERP 발주가 들어오면 3점 + 그게 그 업장의 첫 ERP 발주(새 거래처)면 10점${M.sales?" + 최근 "+WIN+"일 ERP 매출(담당자 기준, 부가세 포함) 100만 원마다 1점":""}. ERP는 ${esc((M.erp||"").replace(/^.*?\/\s*/,"").trim())} 기준이라 최근 방문은 아직 발주가 안 잡혔을 수 있어요.</div>`;
   $("reps").querySelectorAll(".rep").forEach(b=>b.onclick=()=>{rep=rep===b.dataset.r?"all":b.dataset.r;render()});
 }
